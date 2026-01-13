@@ -1,0 +1,54 @@
+name: air-gapped-cluster
+
+topology:
+  nodes:
+    talos-c1:
+      kind: linux
+      image: ghcr.io/siderolabs/talos
+      env:
+        PLATFORM: container
+      mgmt-ipv4: 172.20.20.10
+      binds:
+        - /var/run/docker.sock:/var/run/docker.sock
+        - /lib/modules:/lib/modules:ro
+        - ./data/c1/state:/system/state
+        - ./data/c1/var:/var
+        - ./data/c1/cni:/etc/cni
+        - ./data/c1/kube:/etc/kubernetes
+        - ./data/c1/kube-libexec:/usr/libexec/kubernetes
+        - ./data/c1/opt:/opt
+        - ./data/c1/run:/run
+        - ./data/c1/system:/system
+        - ./data/c1/tmp:/tmp
+    talos-w1:
+      kind: linux
+      image: ghcr.io/siderolabs/talos
+      env:
+        PLATFORM: container
+      mgmt-ipv4: 172.20.20.11
+      binds:
+        - /var/run/docker.sock:/var/run/docker.sock
+        - /lib/modules:/lib/modules:ro
+        - ./data/w1/state:/system/state
+        - ./data/w1/var:/var
+        - ./data/w1/cni:/etc/cni
+        - ./data/w1/kube:/etc/kubernetes
+        - ./data/w1/kube-libexec:/usr/libexec/kubernetes
+        - ./data/w1/opt:/opt
+        - ./data/w1/run:/run
+        - ./data/w1/system:/system
+        - ./data/w1/tmp:/tmp
+    zot-registry:
+      kind: linux
+      image: busybox:glibc
+      mgmt-ipv4: 172.20.20.20
+      binds:
+        - ./data/artifacts:/opt/zot
+    # Shared L2 network for Registry traffic
+    cluster-net:
+      kind: bridge
+
+  links:
+    - endpoints: ["talos-c1:eth1", "cluster-net:eth1"]
+    - endpoints: ["talos-w1:eth1", "cluster-net:eth2"]
+    - endpoints: ["zot-registry:eth1", "cluster-net:eth3"]
