@@ -14,9 +14,30 @@ This repository provides a reference implementation for a fully air-gapped Kuber
 
 ---
 
+## Prerequisites
+
+Ensure you have the following tools installed:
+
+*   **[Docker](https://docs.docker.com/engine/install/)**: Container runtime.
+*   **[Containerlab](https://containerlab.dev/install/)**: For orchestration.
+*   **[talosctl](https://docs.siderolabs.com/omni/getting-started/how-to-install-talosctl)**: To interact with Talos nodes.
+*   **[kubectl](https://kubernetes.io/docs/tasks/tools/)**: Kubernetes command-line tool.
+*   **[Helm](https://helm.sh/docs/intro/install/)**: For rendering manifests.
+*   **[Skopeo](https://github.com/containers/skopeo/blob/main/install.md)**: For mirroring container images.
+*   **curl**: For downloading binaries.
+
+---
+
 ## Quick Start
 
 ### 1. Prepare Artifacts (Online Phase)
+
+Start by cloning the repository:
+```bash
+git clone https://github.com/koobfoo/clab-air-gapped-k8s-cluster-demo.git
+cd clab-air-gapped-k8s-cluster-demo
+```
+
 Run this on a machine with internet access. It downloads the Zot binary, mirrors OCI images, renders manifests, and pre-pulls Docker bases:
 ```bash
 ./prepare_artifacts.sh
